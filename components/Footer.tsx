@@ -62,8 +62,26 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-ink-2 py-4 text-center text-xs text-sand/60">
-        © {new Date().getFullYear()} {site.name}. All rights reserved. <span lang="kn">ಸಿರಿಗನ್ನಡಂ ಗೆಲ್ಗೆ</span>
+      <div className="border-t border-ink-2 px-4 py-4 text-center text-xs text-sand/60">
+        <p>
+          © {new Date().getFullYear()} {site.name}. All rights reserved.{" "}
+          <span lang="kn">ಸಿರಿಗನ್ನಡಂ ಗೆಲ್ಗೆ</span>
+        </p>
+        <p className="mt-2">
+          Built by{" "}
+          <a
+            href="https://www.vsanjay.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-gold hover:underline"
+          >
+            Sanjay
+          </a>
+          {" · "}
+          <a href="tel:+919986639995" className="hover:text-gold">
+            +91 99866 39995
+          </a>
+        </p>
       </div>
     </footer>
   );

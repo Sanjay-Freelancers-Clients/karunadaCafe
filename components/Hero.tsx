@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BackSkyline, FrontTemple, KumkumaSun } from "./TempleArt";
 import FlagBar from "./FlagBar";
 import { whatsappLink } from "@/content/site";
+import { PLAY_UNMUTED_KEY } from "@/lib/access";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,10 +19,48 @@ export default function Hero() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.muted = false;
-    video.play().catch(() => {
-      // Browsers often block autoplay with sound — keep unmuted; user can tap the control to start audio.
-    });
+
+    const playUnmuted = async () => {
+      video.defaultMuted = false;
+      video.muted = false;
+      video.volume = 1;
+      setMuted(false);
+      await video.play();
+    };
+
+    const start = async () => {
+      sessionStorage.removeItem(PLAY_UNMUTED_KEY);
+
+      try {
+        await playUnmuted();
+        return;
+      } catch {
+        /* browsers block sound until a gesture */
+      }
+
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        try {
+          await playUnmuted();
+          return;
+        } catch {
+          /* keep trying unmuted only */
+        }
+      }
+
+      const onGesture = () => {
+        void playUnmuted().catch(() => {});
+        window.removeEventListener("pointerdown", onGesture);
+        window.removeEventListener("keydown", onGesture);
+        window.removeEventListener("touchstart", onGesture);
+      };
+      window.addEventListener("pointerdown", onGesture);
+      window.addEventListener("keydown", onGesture);
+      window.addEventListener("touchstart", onGesture);
+    };
+
+    if (video.readyState >= 3) void start();
+    else video.addEventListener("canplay", () => void start(), { once: true });
   }, []);
 
   useEffect(() => {
@@ -57,17 +96,10 @@ export default function Hero() {
   const toggleMute = () => {
     const video = videoRef.current;
     if (!video) return;
-
-    // First tap after a blocked autoplay: start with current (unmuted) state
-    if (video.paused) {
-      video.muted = muted;
-      void video.play();
-      return;
-    }
-
     const next = !muted;
     setMuted(next);
     video.muted = next;
+    void video.play();
   };
 
   return (
@@ -121,7 +153,7 @@ export default function Hero() {
               autoPlay
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               aria-label="Karunaada Cafe in action"
             />
             <button

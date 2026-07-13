@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Anek_Kannada, Baloo_Tamma_2 } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -31,20 +32,24 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const isAccessGate = (await headers()).get("x-access-gate") === "1";
+
   return (
     <html lang="en" className={`${baloo.variable} ${anek.variable}`}>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-red focus:px-4 focus:py-2 focus:text-cream"
-        >
-          Skip to content
-        </a>
-        <Nav />
+        {!isAccessGate && (
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-red focus:px-4 focus:py-2 focus:text-cream"
+          >
+            Skip to content
+          </a>
+        )}
+        {!isAccessGate && <Nav />}
         <main id="main">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
+        {!isAccessGate && <Footer />}
+        {!isAccessGate && <WhatsAppFloat />}
       </body>
     </html>
   );
