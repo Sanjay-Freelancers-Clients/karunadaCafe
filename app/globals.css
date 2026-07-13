@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #ffd700;
+  --color-gold-2: #ffcc00;
+  --color-red: #cc0000;
+  --color-red-hot: #ff0000;
+  --color-ink: #1a1005;
+  --color-ink-2: #2b1b08;
+  --color-cream: #fffdf5;
+  --color-sand: #f4ead2;
+  --color-muted: #7a5f3e;
+  --font-display: var(--font-baloo), "Baloo Tamma 2", cursive;
+  --font-body: var(--font-anek), "Anek Kannada", sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-red);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Buttons — springy hover per design spec */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.65rem 1.6rem;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(26, 16, 5, 0.18);
+}
+.btn-red { background: var(--color-red); color: var(--color-cream); }
+.btn-gold { background: var(--color-gold); color: var(--color-ink); }
+.btn-outline {
+  border: 2px solid var(--color-ink);
+  color: var(--color-ink);
+  background: transparent;
+}
+
+/* Kasuti embroidery divider — cross-stitch diamond strip */
+.kasuti {
+  height: 26px;
+  background-color: var(--color-sand);
+  background-image:
+    linear-gradient(45deg, var(--color-red) 25%, transparent 25%, transparent 75%, var(--color-red) 75%),
+    linear-gradient(45deg, var(--color-red) 25%, transparent 25%, transparent 75%, var(--color-red) 75%),
+    linear-gradient(45deg, var(--color-gold) 25%, transparent 25%, transparent 75%, var(--color-gold) 75%);
+  background-size: 13px 13px, 13px 13px, 26px 26px;
+  background-position: 0 0, 6.5px 6.5px, 13px 0;
+  border-top: 3px solid var(--color-gold);
+  border-bottom: 3px solid var(--color-red);
+}
+
+/* Temple jali dot edges — used on top/bottom of the red culture band */
+.jali {
+  height: 18px;
+  background-image: radial-gradient(circle at 9px 9px, var(--color-gold) 3.5px, transparent 4px);
+  background-size: 18px 18px;
+}
+
+/* Marquee */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .btn, .btn:hover { transition: none; transform: none; }
+  html { scroll-behavior: auto; }
+}
