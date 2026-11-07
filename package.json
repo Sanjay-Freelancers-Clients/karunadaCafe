@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "videos:sync": "node --env-file-if-exists=.env.local scripts/sync-videos.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

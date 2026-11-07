@@ -48,11 +48,11 @@ export default function AccessPage() {
           className="mx-auto h-[88px] w-[88px] rounded-full"
           priority
         />
-        <h1 className="mt-6 font-display text-3xl font-extrabold text-ink">{site.name}</h1>
+        <h1 className="mt-6 font-display text-3xl font-semibold text-ink">{site.name}</h1>
         <p className="mt-2 text-ink-2">Enter the access code to view this site.</p>
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4 text-left">
-          <label htmlFor="access-code" className="mb-1 block font-semibold text-ink">
+          <label htmlFor="access-code" className="mb-1.5 block text-sm font-semibold text-ink">
             Access code
           </label>
           <input
@@ -61,16 +61,16 @@ export default function AccessPage() {
             autoComplete="off"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="w-full rounded-xl border-2 border-sand bg-cream px-4 py-3 text-ink focus:border-gold"
+            className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink focus:border-brand focus:outline-none focus:ring-4 focus:ring-gold/25"
             placeholder="Enter code"
             required
           />
           {error && (
-            <p className="text-sm text-red" role="alert">
+            <p className="text-sm text-danger" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" disabled={loading} className="btn btn-red w-full disabled:opacity-60">
+          <button type="submit" disabled={loading} className="btn btn-primary w-full">
             {loading ? "Checking…" : "Enter site"}
           </button>
         </form>

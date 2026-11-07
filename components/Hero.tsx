@@ -3,92 +3,50 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BackSkyline, FrontTemple, KumkumaSun } from "./TempleArt";
-import FlagBar from "./FlagBar";
-import { whatsappLink } from "@/content/site";
 import { PLAY_UNMUTED_KEY } from "@/lib/access";
+import { whatsappLink } from "@/content/site";
+import { heroVideo, resolveVideo } from "@/content/videos";
 
-gsap.registerPlugin(ScrollTrigger);
+// Falls back to the bundled clip if the hero is an Instagram link that hasn't been synced yet
+const hero = resolveVideo(heroVideo) ?? { src: "/hero-cafe.mp4", poster: undefined };
+import { ArrowRight, Check, Volume, VolumeOff } from "./Icons";
+
+const proof = ["Chai from ₹12", "Franchise from ₹1.49 Lakh", "End-to-end setup support"];
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    sessionStorage.removeItem(PLAY_UNMUTED_KEY);
 
-    const playUnmuted = async () => {
-      video.defaultMuted = false;
-      video.muted = false;
-      video.volume = 1;
-      setMuted(false);
-      await video.play();
-    };
-
-    const start = async () => {
-      sessionStorage.removeItem(PLAY_UNMUTED_KEY);
-
-      try {
-        await playUnmuted();
-        return;
-      } catch {
-        /* browsers block sound until a gesture */
-      }
-
-      for (let i = 0; i < 20; i++) {
-        await new Promise((r) => setTimeout(r, 50));
-        try {
-          await playUnmuted();
-          return;
-        } catch {
-          /* keep trying unmuted only */
-        }
-      }
-
-      const onGesture = () => {
-        void playUnmuted().catch(() => {});
-        window.removeEventListener("pointerdown", onGesture);
-        window.removeEventListener("keydown", onGesture);
-        window.removeEventListener("touchstart", onGesture);
-      };
-      window.addEventListener("pointerdown", onGesture);
-      window.addEventListener("keydown", onGesture);
-      window.addEventListener("touchstart", onGesture);
-    };
-
-    if (video.readyState >= 3) void start();
-    else video.addEventListener("canplay", () => void start(), { once: true });
+    // Try with sound (works once the visitor has interacted, e.g. after the access gate);
+    // otherwise fall back to muted autoplay so the video never sits frozen.
+    video.muted = false;
+    video
+      .play()
+      .then(() => setMuted(false))
+      .catch(() => {
+        video.muted = true;
+        setMuted(true);
+        void video.play().catch(() => {});
+      });
   }, []);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const q = gsap.utils.selector(root);
-
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(q(".hero-badge"), { y: 20, autoAlpha: 0, duration: 0.5 })
-        .from(q(".hero-line"), { yPercent: 110, duration: 0.8, stagger: 0.15 }, "-=0.2")
-        .from(q(".hero-para"), { y: 24, autoAlpha: 0, duration: 0.6 }, "-=0.4")
-        .from(q(".hero-cta"), { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.12 }, "-=0.3")
-        .from(q(".hero-video"), { x: 40, autoAlpha: 0, duration: 0.9 }, "-=0.6")
-        .from(q(".hero-back"), { yPercent: 30, autoAlpha: 0, duration: 1 }, "-=0.6")
-        .from(q(".hero-front"), { yPercent: 40, duration: 1 }, "<0.15")
-        .from(q(".hero-sun"), { y: 80, autoAlpha: 0, duration: 1.2, ease: "power2.out" }, "<");
-
-      const parallax = (sel: string, y: number) =>
-        gsap.to(q(sel), {
-          y,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-        });
-      parallax(".hero-sun", -120);
-      parallax(".hero-back", 60);
-      parallax(".hero-front", 20);
-
-      return () => tl.kill();
+      // Wait for the CSS intro to clear when it's playing this load
+      const delay = document.documentElement.classList.contains("no-intro") ? 0 : 1.7;
+      gsap
+        .timeline({ delay, defaults: { ease: "power3.out" } })
+        .from(q(".hero-in"), { y: 28, autoAlpha: 0, duration: 0.7, stagger: 0.1 })
+        .from(q(".hero-media"), { y: 40, autoAlpha: 0, duration: 0.9 }, "-=0.6")
+        .from(q(".hero-chip"), { scale: 0.8, autoAlpha: 0, duration: 0.5, stagger: 0.12, ease: "back.out(1.6)" }, "-=0.4");
     });
     return () => mm.revert();
   }, []);
@@ -96,88 +54,90 @@ export default function Hero() {
   const toggleMute = () => {
     const video = videoRef.current;
     if (!video) return;
-    const next = !muted;
-    setMuted(next);
-    video.muted = next;
+    video.muted = !muted;
+    setMuted(!muted);
     void video.play();
   };
 
   return (
     <section
       ref={root}
-      className="relative overflow-hidden bg-gradient-to-b from-gold via-gold-2 to-sand"
-      aria-label="Karunaada Cafe — Karnataka's own tea and coffee franchise"
+      className="relative overflow-hidden bg-[radial-gradient(60%_60%_at_85%_20%,rgb(200_150_46/0.22),transparent_70%),radial-gradient(50%_50%_at_0%_100%,rgb(122_62_29/0.10),transparent_70%)]"
     >
-      <KumkumaSun className="hero-sun pointer-events-none absolute right-[8%] top-10 h-36 w-36 sm:h-52 sm:w-52" />
-
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pb-56 pt-16 sm:pb-72 sm:pt-24 lg:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pb-24 lg:pt-20">
         <div>
-          <p className="hero-badge inline-flex items-center gap-2 rounded-full border border-ink/20 bg-cream/70 px-4 py-1.5 text-sm font-bold text-ink-2 backdrop-blur">
-            <FlagBar className="h-3 w-6" />
-            90+ Outlets Across Karnataka
+          <p className="hero-in inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 text-sm font-medium text-ink-2">
+            <span className="h-2 w-2 rounded-full bg-gold" aria-hidden />
+            Now expanding beyond Karnataka
           </p>
 
-          <h1 className="mt-6 font-display font-extrabold leading-tight text-ink">
-            <span className="block overflow-hidden">
-              <span lang="kn" className="hero-line block text-4xl text-red sm:text-6xl">
-                ಕರುನಾಡ ಕೆಫೆ
-              </span>
-            </span>
-            <span className="block overflow-hidden">
-              <span className="hero-line block text-3xl sm:text-5xl">With Culture &amp; Taste</span>
-            </span>
+          <h1 className="hero-in mt-6 font-display text-5xl font-semibold leading-none text-ink sm:text-6xl">
+            Honest chai.
+            <br />
+            Real filter coffee.
+            <br />
+            <span className="text-brand-2">A franchise built on both.</span>
           </h1>
 
-          <p className="hero-para mt-5 max-w-xl text-lg text-ink-2">
-            Karnataka&apos;s own tea &amp; coffee franchise. Authentic chai from{" "}
-            <strong>₹10</strong>, filter coffee brewed the old way, and the warmth of
-            Kannada culture in every cup — now growing across 90+ outlets.
+          <p className="hero-in mt-6 max-w-xl text-lg text-ink-2">
+            Karunaada Cafe serves fresh tea and coffee at prices everyone can afford, every single day.
+            Partner with a proven brand and open your own outlet with full setup, training and supply
+            support.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/franchise" className="hero-cta btn btn-red">
-              Own a Franchise
+          <div className="hero-in mt-8 flex flex-wrap gap-3">
+            <Link href="/#plans" className="btn btn-primary">
+              Explore franchise plans
+              <ArrowRight />
             </Link>
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="hero-cta btn btn-outline">
-              WhatsApp Us
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+              Chat on WhatsApp
             </a>
           </div>
+
+          <ul className="hero-in mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-ink-2">
+            {proof.map((p) => (
+              <li key={p} className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-brand-2" />
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="hero-video relative mx-auto w-full max-w-[280px] sm:max-w-[320px] lg:ml-auto lg:mr-0">
-          <div className="relative overflow-hidden rounded-3xl border-4 border-ink/15 bg-ink shadow-2xl shadow-ink/25">
+        <div className="hero-media relative mx-auto w-full max-w-xs lg:mr-0">
+          <div className="relative overflow-hidden rounded-[2rem] bg-ink shadow-[0_30px_60px_-24px_rgb(43_22_9/0.55)] ring-8 ring-white">
             <video
               ref={videoRef}
               className="aspect-[9/16] w-full object-cover"
-              src="/hero-cafe.mp4"
-              autoPlay
+              src={hero.src}
+              poster={hero.poster}
+              muted
               loop
               playsInline
               preload="auto"
-              aria-label="Karunaada Cafe in action"
+              aria-label="Inside a Karunaada Cafe outlet"
             />
             <button
               type="button"
               onClick={toggleMute}
-              className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-ink/80 text-cream backdrop-blur transition hover:bg-ink"
+              className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink/70 text-white backdrop-blur transition-colors hover:bg-ink"
               aria-label={muted ? "Unmute video" : "Mute video"}
             >
-              {muted ? (
-                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
-                  <path d="M4.3 3.7 3 5l4.6 4.6H3v5h4l5 4V12.8L16.3 16a6.5 6.5 0 0 1-1.8 1.1l1.1 1.1A8 8 0 0 0 18 12.5l1.7 1.7.1.3V12a9.9 9.9 0 0 0-2.2-6.1L19 4.5 17.6 3l-3.3 3.3L5.7 5l-1.4-1.3Zm8.2 2.5-1.7 1.7 1.7 1.7V6.2ZM12 18.5l-3.5-2.8H5v-3h2.2L3.7 9.2 3 9.9v6.6h4l5 4v-2Z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
-                  <path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8.2v7.5a4.5 4.5 0 0 0 2.5-3.7ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" />
-                </svg>
-              )}
+              {muted ? <VolumeOff /> : <Volume />}
             </button>
+          </div>
+
+          <div className="hero-chip absolute -left-6 top-10 rounded-2xl bg-white px-4 py-3 shadow-lg sm:-left-14">
+            <p className="font-display text-2xl font-semibold text-brand">₹12</p>
+            <p className="text-xs font-medium text-muted">Chai starts at</p>
+          </div>
+          <div className="hero-chip absolute -right-4 bottom-20 rounded-2xl bg-brand px-4 py-3 text-white shadow-lg sm:-right-10">
+            <p className="font-display text-2xl font-semibold text-gold">₹1.49L</p>
+            <p className="text-xs font-medium text-white/80">Franchise from</p>
           </div>
         </div>
       </div>
-
-      <BackSkyline className="hero-back pointer-events-none absolute bottom-0 left-0 h-40 w-full sm:h-56" />
-      <FrontTemple className="hero-front pointer-events-none absolute bottom-0 left-0 h-48 w-full sm:h-72" />
     </section>
   );
 }

@@ -1,34 +1,30 @@
 import type { Metadata } from "next";
-import MenuCard from "@/components/MenuCard";
-import SectionTag from "@/components/SectionTag";
-import KasutiDivider from "@/components/KasutiDivider";
+import Link from "next/link";
+import MenuBoard from "@/components/MenuBoard";
+import { PageHeader } from "@/components/Heading";
+import { ArrowRight } from "@/components/Icons";
 import { menuSections } from "@/content/menu";
 
 export const metadata: Metadata = {
   title: "Menu",
-  description: "Tea, filter coffee, and Karnataka classics — from ₹10 chai to special blends.",
+  description: "Tea, jaggery chai and filter coffee, from ₹12 chai to special blends.",
 };
 
 export default function MenuPage() {
   return (
     <>
-      <section className="bg-gradient-to-b from-gold via-gold-2 to-sand px-4 py-14">
-        <div className="mx-auto max-w-6xl">
-          <SectionTag kannada="ಮೆನು" english="Our menu" />
-          <h1 className="mt-3 font-display text-4xl font-extrabold text-ink sm:text-5xl">
-            Culture in every cup
-          </h1>
-          <p className="mt-3 max-w-xl text-lg text-ink-2">
-            Authentic chai, jaggery tea, and filter coffee — priced for every neighbourhood.
-          </p>
-        </div>
-      </section>
-      <KasutiDivider />
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="grid gap-6 md:grid-cols-2">
-          {menuSections.map((section) => (
-            <MenuCard key={section.title} section={section} />
-          ))}
+      <PageHeader
+        title="Fresh cups, honest prices"
+        intro="Special tea, jaggery chai, filter coffee and more, priced for every neighbourhood."
+      />
+      <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+        <MenuBoard sections={menuSections} />
+        <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-sand px-6 py-10 text-center">
+          <p className="font-display text-2xl font-semibold text-ink">Want to serve this menu in your city?</p>
+          <Link href="/franchise#enquire" className="btn btn-primary">
+            Enquire about a franchise
+            <ArrowRight />
+          </Link>
         </div>
       </section>
     </>

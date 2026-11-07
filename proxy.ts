@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, accessToken } from "@/lib/access";
 
-const PUBLIC = ["/access", "/api/access", "/logo.png"];
+const PUBLIC = ["/access", "/api/access", "/logo.png", "/opengraph-image", "/icon.jpg", "/apple-icon.jpg"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -11,9 +11,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon")
   ) {
-    const headers = new Headers(request.headers);
-    if (pathname === "/access") headers.set("x-access-gate", "1");
-    return NextResponse.next({ request: { headers } });
+    return NextResponse.next();
   }
 
   const code = process.env.SITE_ACCESS_CODE;
