@@ -18,6 +18,10 @@ const sections: [string, string][] = [
     "We use these details only to contact you about a Karunaada Cafe franchise: to call you back, share plan and territory details, and follow up on your enquiry.",
   ],
   [
+    "Website analytics",
+    "We use Google Tag Manager to count visits and see which pages and buttons are used, such as the enquiry form and WhatsApp chat. This uses cookies and does not include your name, phone number or email. You can block these cookies in your browser settings.",
+  ],
+  [
     "Where it is stored",
     "Enquiries are sent to our franchise team by email and recorded in a private spreadsheet that only our team can open. We do not sell or rent your details to anyone.",
   ],

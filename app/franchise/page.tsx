@@ -3,6 +3,8 @@ import PlanCard from "@/components/PlanCard";
 import EnquiryForm from "@/components/EnquiryForm";
 import { Heading, PageHeader } from "@/components/Heading";
 import { ArrowRight } from "@/components/Icons";
+import Link from "next/link";
+import { cityPages } from "@/content/outlets";
 import { faqs, plans } from "@/content/plans";
 
 export const metadata: Metadata = {
@@ -129,6 +131,19 @@ export default function FranchisePage() {
             </table>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+        <Heading title="Where we already serve" intro="See the outlets and plan details for your city." />
+        <ul className="mt-8 flex flex-wrap gap-3">
+          {cityPages.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/franchise/${c.slug}`} className="inline-block rounded-full border border-line px-4 py-2 font-semibold text-ink-2 hover:border-brand">
+                {c.city} <span className="text-muted">({c.outlets.length})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-16 lg:py-20">

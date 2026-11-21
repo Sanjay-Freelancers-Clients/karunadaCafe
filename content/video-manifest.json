@@ -40,5 +40,35 @@
     "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/instagram/DaSnZFqzDGm.mp4",
     "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/instagram/DaSnZFqzDGm.jpg",
     "syncedAt": "2026-11-07T14:12:00.395Z"
+  },
+  "file:hero-img-9395": {
+    "file": "videos/hero-img-9395.mp4",
+    "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/videos/hero-img-9395.mp4",
+    "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/videos/hero-img-9395.jpg",
+    "syncedAt": "2026-11-20T04:14:23.501Z"
+  },
+  "file:karunaada-cafe-v3": {
+    "file": "videos/karunaada-cafe-v3.mp4",
+    "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/videos/karunaada-cafe-v3.mp4",
+    "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/videos/karunaada-cafe-v3.jpg",
+    "syncedAt": "2026-11-20T04:14:43.813Z"
+  },
+  "file:img-9396": {
+    "file": "videos/img-9396.mp4",
+    "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/videos/img-9396.mp4",
+    "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/videos/img-9396.jpg",
+    "syncedAt": "2026-11-20T04:16:07.107Z"
+  },
+  "file:img-5555": {
+    "file": "videos/img-5555.mp4",
+    "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/videos/img-5555.mp4",
+    "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/videos/img-5555.jpg",
+    "syncedAt": "2026-11-20T04:16:53.050Z"
+  },
+  "file:karunaada-cafe-v1": {
+    "file": "videos/karunaada-cafe-v1.mp4",
+    "src": "https://res.cloudinary.com/c8azlrlj/video/upload/q_auto,w_720/karunaada-cafe/videos/karunaada-cafe-v1.mp4",
+    "poster": "https://res.cloudinary.com/c8azlrlj/video/upload/so_1,q_auto,w_720/karunaada-cafe/videos/karunaada-cafe-v1.jpg",
+    "syncedAt": "2026-11-20T04:17:20.373Z"
   }
 }

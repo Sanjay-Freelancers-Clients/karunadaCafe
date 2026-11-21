@@ -116,7 +116,7 @@ export default function Hero() {
               loop
               playsInline
               preload="auto"
-              aria-label="Inside a Karunaada Cafe outlet"
+              aria-label={heroVideo.title}
             />
             <button
               type="button"

@@ -6,27 +6,34 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BUDGETS, PLANS, PROPERTY, TIMELINE, enquirySchema, type Enquiry } from "@/lib/enquiry";
 import { whatsappLink } from "@/content/site";
+import { track } from "@/lib/track";
 import { ArrowRight, Check } from "./Icons";
 
 const inputCls =
   "w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/60 transition-colors focus:border-brand focus:outline-none focus:ring-4 focus:ring-gold/25 aria-[invalid=true]:border-danger";
 
-export default function EnquiryForm() {
+export default function EnquiryForm({ defaultCity }: { defaultCity?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Enquiry>({ resolver: zodResolver(enquirySchema) });
+  } = useForm<Enquiry>({ resolver: zodResolver(enquirySchema), defaultValues: { city: defaultCity } });
 
   const onSubmit = async (data: Enquiry) => {
     setStatus("sending");
+    let utm: Record<string, string> = {};
+    try {
+      utm = JSON.parse(sessionStorage.getItem("kc_utm") ?? "{}");
+    } catch {}
+    const payload = { ...data, page: location.pathname, utmSource: utm.utm_source, utmMedium: utm.utm_medium, utmCampaign: utm.utm_campaign };
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
+      if (res.ok) track("generate_lead", { plan: data.plan }); // no personal details are sent to analytics
       setStatus(res.ok ? "sent" : "error");
     } catch {
       setStatus("error");

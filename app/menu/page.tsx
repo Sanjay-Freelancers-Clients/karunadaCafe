@@ -7,7 +7,7 @@ import { menuSections } from "@/content/menu";
 
 export const metadata: Metadata = {
   title: "Menu",
-  description: "Tea, jaggery chai and filter coffee, from ₹12 chai to special blends.",
+  description: "Tea, jaggery chai, filter coffee, cold drinks, mocktails and snacks. Chai from ₹12.",
 };
 
 export default function MenuPage() {
@@ -15,7 +15,7 @@ export default function MenuPage() {
     <>
       <PageHeader
         title="Fresh cups, honest prices"
-        intro="Special tea, jaggery chai, filter coffee and more, priced for every neighbourhood."
+        intro="Tea, filter coffee, cold drinks, mocktails and snacks, priced for every neighbourhood."
       />
       <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
         <MenuBoard sections={menuSections} />

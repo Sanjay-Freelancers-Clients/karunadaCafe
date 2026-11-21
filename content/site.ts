@@ -5,11 +5,11 @@ const env = (v: string | undefined, fallback: string) => (v && v.trim()) || fall
 export const site = {
   name: "Karunaada Cafe",
   tagline: "With Culture & Taste",
-  url: env(process.env.NEXT_PUBLIC_SITE_URL, "https://karunaadacafe.com"),
+  url: env(process.env.NEXT_PUBLIC_SITE_URL, "https://karunaadacafe.shop"),
   instagram: env(process.env.NEXT_PUBLIC_INSTAGRAM_URL, "https://www.instagram.com/karunaada_cafe_/"),
   instagramHandle: "@karunaada_cafe_",
   phone: env(process.env.NEXT_PUBLIC_CONTACT_PHONE, "+91 63607 13172"),
-  email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL, "info@karunaadacafe.com"),
+  email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL, "karunaadacafe@gmail.com"),
   address: env(process.env.NEXT_PUBLIC_CONTACT_ADDRESS, "Bengaluru, Karnataka, India"),
   outletCount: "150+",
 };

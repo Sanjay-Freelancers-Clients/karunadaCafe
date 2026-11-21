@@ -139,3 +139,14 @@ export const outlets: Outlet[] = [
 
 export const mapsHref = (x: Outlet) =>
   x.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Karunaada Cafe ${x.area}, ${x.city}`)}`;
+
+export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Cities with this many outlets or more get their own /franchise/<city> page.
+ *  Single-outlet cities would be thin pages, so they are left out until they grow. */
+export const MIN_OUTLETS_FOR_CITY_PAGE = 3;
+
+export const cityPages = [...new Set(outlets.map((x) => x.city))]
+  .map((city) => ({ city, slug: slugify(city), outlets: outlets.filter((x) => x.city === city) }))
+  .filter((c) => c.outlets.length >= MIN_OUTLETS_FOR_CITY_PAGE)
+  .sort((a, b) => b.outlets.length - a.outlets.length);

@@ -21,6 +21,11 @@ export const enquirySchema = z.object({
   property: pick(PROPERTY, "Please pick one"),
   timeline: pick(TIMELINE, "Please pick a timeline"),
   message: z.string().trim().max(1000).optional(),
+  // Lead source, filled in automatically by the form (never shown to the visitor)
+  page: z.string().max(200).optional(),
+  utmSource: z.string().max(100).optional(),
+  utmMedium: z.string().max(100).optional(),
+  utmCampaign: z.string().max(100).optional(),
 });
 
 export type Enquiry = z.infer<typeof enquirySchema>;
@@ -36,4 +41,8 @@ export const ENQUIRY_FIELDS: [keyof Enquiry, string][] = [
   ["property", "Property"],
   ["timeline", "Timeline"],
   ["message", "Message"],
+  ["page", "Page"],
+  ["utmSource", "Ad source"],
+  ["utmMedium", "Ad medium"],
+  ["utmCampaign", "Ad campaign"],
 ];

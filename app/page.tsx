@@ -6,7 +6,7 @@ import MenuBoard from "@/components/MenuBoard";
 import PlanCard from "@/components/PlanCard";
 import EnquiryForm from "@/components/EnquiryForm";
 import { Heading } from "@/components/Heading";
-import { menuSections } from "@/content/menu";
+import { menuItemCount, menuSections } from "@/content/menu";
 import { outlets } from "@/content/outlets";
 import { customerReviews, reels } from "@/content/videos";
 import VideoTile from "@/components/VideoTile";
@@ -17,7 +17,7 @@ import { site, telHref } from "@/content/site";
 const stats: Stat[] = [
   { value: 150, suffix: "+", label: "Outlets and growing" },
   { value: 12, prefix: "₹", label: "Chai starts at" },
-  { value: 45, label: "Items on the menu" },
+  { value: menuItemCount, label: "Items on the menu" },
   { value: 3, label: "Franchise plans" },
 ];
 
@@ -34,22 +34,24 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
+      "@id": `${site.url}/#organization`,
       name: site.name,
+      alternateName: "ಕರುನಾಡ ಕೆಫೆ",
       url: site.url,
+      logo: `${site.url}/logo.png`,
       slogan: site.tagline,
+      description: "Tea and filter coffee cafe franchise. Chai from ₹12. Franchise plans from ₹1,49,000.",
       sameAs: [site.instagram],
-      email: site.email,
-      telephone: site.phone,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        telephone: site.phone,
+        email: site.email,
+        areaServed: "IN",
+        availableLanguage: ["English", "Kannada"],
+      },
     },
-    {
-      "@type": "LocalBusiness",
-      name: site.name,
-      servesCuisine: "Tea, Coffee",
-      priceRange: "₹",
-      url: site.url,
-      telephone: site.phone,
-      address: { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "IN" },
-    },
+    { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, publisher: { "@id": `${site.url}/#organization` } },
   ],
 };
 
@@ -102,7 +104,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Heading
             title="From the counter"
-            intro="Special tea, jaggery chai and filter coffee at prices that bring people back every day."
+            intro="Tea, filter coffee, cold drinks, mocktails and snacks at prices that bring people back every day."
           />
           <Link href="/menu" className="font-semibold text-brand underline underline-offset-4 hover:text-ink">
             See the full menu
@@ -117,7 +119,7 @@ export default function HomePage() {
       <section className="bg-ink">
         <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <Heading light title="Life at Karunaada Cafe" intro="Tap a video to play it. Follow us for new outlets and specials." />
+            <Heading light title="Hear it from the team" intro="Short videos about starting your own Karunaada Cafe. Tap one to play." />
             <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light">
               <Instagram />
               {site.instagramHandle}

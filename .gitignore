@@ -5,3 +5,6 @@ out
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Source videos: uploaded to Cloudinary by `npm run videos:sync`, too big for git
+/videos/
