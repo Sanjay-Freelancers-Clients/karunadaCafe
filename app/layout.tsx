@@ -5,15 +5,15 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import Attribution from "@/components/Attribution";
-import Intro from "@/components/Intro";
-import { INTRO_KEY } from "@/lib/access";
 import SiteChrome from "@/components/SiteChrome";
 import { site } from "@/content/site";
 import "./globals.css";
 
-// One family for Kannada and Latin; the width axis gives display type its character.
+// One family for Latin and Kannada; the width axis gives display type its character.
+// Only the Latin files are preloaded (latin-ext has ₹). The 300 KB Kannada file still exists and the
+// browser fetches it only if a page actually shows Kannada characters.
 const anek = Anek_Kannada({
-  subsets: ["kannada", "latin"],
+  subsets: ["latin", "latin-ext"],
   weight: "variable",
   axes: ["wdth"],
   variable: "--font-anek",
@@ -38,26 +38,20 @@ export const metadata: Metadata = {
 
 // Google Tag Manager. Only loads on the live site, so local testing doesn't count as visits.
 // Add Google Analytics, Ads and Meta tags inside the GTM dashboard (no code changes needed).
-// Two containers: each gets its own snippet. Override with NEXT_PUBLIC_GTM_IDS="GTM-AAA,GTM-BBB".
+// Two containers, loaded once each. Override with NEXT_PUBLIC_GTM_IDS="GTM-AAA,GTM-BBB".
 const GTM_IDS = (process.env.NEXT_PUBLIC_GTM_IDS || "GTM-PB7HR2F5,GTM-T74KKM49").split(",").map((id) => id.trim()).filter(Boolean);
 const gtmEnabled = process.env.NODE_ENV === "production";
 
-// Runs before paint: skip the intro if it already played this session
-const introScript = `try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.classList.add("no-intro")}catch(e){}`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={anek.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      </head>
+    <html lang="en" className={anek.variable}>
       <body>
-        {gtmEnabled &&
-          GTM_IDS.map((id) => (
-            <Script key={id} id={`gtm-${id}`} strategy="afterInteractive">
-              {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');`}
-            </Script>
-          ))}
+        {/* Loads after the page is idle. Events pushed earlier wait in dataLayer, so none are lost. */}
+        {gtmEnabled && (
+          <Script id="gtm" strategy="lazyOnload">
+            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});${JSON.stringify(GTM_IDS)}.forEach(function(id){var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+id;document.head.appendChild(j)});`}
+          </Script>
+        )}
         {gtmEnabled && (
           <noscript>
             {GTM_IDS.map((id) => (
@@ -67,7 +61,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
         <SiteChrome>
           <Attribution />
-          <Intro />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"

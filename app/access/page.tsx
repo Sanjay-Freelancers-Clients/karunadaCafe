@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { site } from "@/content/site";
-import { PLAY_UNMUTED_KEY } from "@/lib/access";
 
 export default function AccessPage() {
   const router = useRouter();
@@ -27,8 +26,6 @@ export default function AccessPage() {
         setError(data.error ?? "Incorrect access code");
         return;
       }
-      // Keep SPA navigation so the unlock click's user-activation can unlock audio
-      sessionStorage.setItem(PLAY_UNMUTED_KEY, "1");
       router.replace("/");
     } catch {
       setError("Something went wrong. Please try again.");

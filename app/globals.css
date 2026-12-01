@@ -83,36 +83,31 @@ p { text-wrap: pretty; }
 .btn-ghost-light { border-color: rgb(255 255 255 / 0.3); color: #fff; }
 .btn-ghost-light:hover { border-color: #fff; }
 
-/* ── Intro loader (pure CSS so it can never trap the page) ──────────── */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  background: var(--color-brand);
-  animation: intro-out 0.6s cubic-bezier(0.7, 0, 0.3, 1) 1.5s forwards;
+/* Hero entrance: small items only. The headline, intro text and video are never hidden,
+   so they paint with the first server-rendered frame. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
-.no-intro .intro { display: none; }
-.intro-ring {
-  stroke-dasharray: 340;
-  stroke-dashoffset: 340;
-  animation: intro-draw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+.hero-in { animation: rise 600ms var(--ease-out-soft) backwards; }
+
+/* Outlet map pins: one element each, drawn as a background image */
+.map-pin::before {
+  content: "";
+  display: block;
+  width: 1rem;
+  height: 1.25rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2032%22%3E%3Cpath%20d%3D%22M12%200C5.4%200%200%205.2%200%2011.7%200%2020.4%2012%2032%2012%2032s12-11.6%2012-20.3C24%205.2%2018.6%200%2012%200Z%22%20fill%3D%22%235b2d14%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211.5%22%20r%3D%224.5%22%20fill%3D%22%23c8962e%22/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 200ms var(--ease-out-soft);
 }
-.intro-logo {
-  opacity: 0;
-  transform: scale(0.82);
-  animation: intro-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.55s forwards;
-}
-.intro-name {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: intro-fade 0.5s var(--ease-out-soft) 0.85s forwards;
-}
-@keyframes intro-draw { to { stroke-dashoffset: 0; } }
-@keyframes intro-pop { to { opacity: 1; transform: none; } }
-@keyframes intro-fade { to { opacity: 1; transform: none; } }
-@keyframes intro-out { to { transform: translateY(-100%); visibility: hidden; } }
+.map-pin:hover::before { transform: scale(1.1); }
+.map-pin[aria-pressed="true"]::before { transform: scale(1.25); background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2032%22%3E%3Cpath%20d%3D%22M12%200C5.4%200%200%205.2%200%2011.7%200%2020.4%2012%2032%2012%2032s12-11.6%2012-20.3C24%205.2%2018.6%200%2012%200Z%22%20fill%3D%22%23c8962e%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211.5%22%20r%3D%224.5%22%20fill%3D%22%235b2d14%22/%3E%3C/svg%3E"); }
+.outlet-map[data-pins="waiting"] .map-pin { opacity: 0; }
+.outlet-map[data-pins="in"] .map-pin { animation: pin-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes pin-in { from { opacity: 0; scale: 0; } }
+
+/* Sections far down the page are not laid out or painted until the visitor gets near them */
+.cv { content-visibility: auto; contain-intrinsic-size: auto 800px; }
 
 /* Hide horizontal scrollbar on the reel strip but keep it scrollable */
 .no-scrollbar { scrollbar-width: none; }
@@ -131,7 +126,6 @@ p { text-wrap: pretty; }
 .wa-ring { opacity: 0; animation: wa-ring 1.6s ease-out 0.7s 3; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wa-pop, .wa-ring { animation: none; }
-  .intro { display: none; }
+  .wa-pop, .wa-ring, .hero-in { animation: none; }
   .btn, .btn svg { transition: none; }
 }

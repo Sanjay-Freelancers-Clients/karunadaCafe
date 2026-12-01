@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
 import { KA_PATH, KA_VIEWBOX, project } from "@/content/karnataka";
 import { mapsHref, outlets, type Outlet } from "@/content/outlets";
 import { ArrowRight, MapPin } from "./Icons";
@@ -11,10 +11,13 @@ const pct = (o: Outlet) => {
   return { left: `${(x / KA_VIEWBOX.w) * 100}%`, top: `${(y / KA_VIEWBOX.h) * 100}%` };
 };
 
+const FIRST_ROWS = 9;
+
 export default function OutletMap() {
   const root = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const cities = useMemo(() => {
     const counts = new Map<string, number>();
@@ -22,25 +25,27 @@ export default function OutletMap() {
     return [...counts].sort((a, b) => b[1] - a[1]);
   }, []);
 
-  // IntersectionObserver instead of ScrollTrigger: pins must never stay hidden if a trigger misfires
+  // Pins pop in when the map scrolls into view (CSS animation; skipped for reduced motion)
   useEffect(() => {
     const el = root.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const pins = el.querySelectorAll(".map-pin");
-    gsap.set(pins, { scale: 0, autoAlpha: 0 });
+    el.dataset.pins = "waiting";
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      gsap.to(pins, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(2)", stagger: { amount: 1, from: "random" } });
+      el.dataset.pins = "in";
     }, { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  const matching = outlets.map((o, i) => [o, i] as const).filter(([o]) => !city || o.city === city);
+  const rows = showAll ? matching : matching.slice(0, FIRST_ROWS);
+
   const selected = active !== null ? outlets[active] : null;
 
   return (
-    <div ref={root} className="grid items-start gap-10 lg:grid-cols-[1fr_1fr]">
+    <div ref={root} className="outlet-map grid items-start gap-10 lg:grid-cols-[1fr_1fr]">
       {/* Map */}
       <div className="relative mx-auto w-full max-w-[420px]" onClick={(e) => e.target === e.currentTarget && setActive(null)}>
         <svg viewBox={`0 0 ${KA_VIEWBOX.w} ${KA_VIEWBOX.h}`} className="h-auto w-full" role="img" aria-label="Map of Karnataka showing Karunaada Cafe outlets">
@@ -63,16 +68,9 @@ export default function OutletMap() {
               onClick={() => setActive(isActive ? null : i)}
               aria-label={`${o.area}, ${o.city}`}
               aria-pressed={isActive}
-              style={pct(o)}
+              style={{ ...pct(o), animationDelay: `${(i * 37) % 100}0ms` }}
               className={`map-pin absolute -translate-x-1/2 -translate-y-full p-1 transition-opacity ${dim ? "opacity-25" : "opacity-100"} ${isActive ? "z-20" : "z-10"}`}
-            >
-              <span className={`relative block transition-transform ${isActive ? "scale-125" : "hover:scale-110"}`}>
-                <svg viewBox="0 0 24 32" className="h-5 w-4 drop-shadow-md" aria-hidden>
-                  <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0Z" fill={isActive ? "var(--color-gold)" : "var(--color-brand)"} />
-                  <circle cx="12" cy="11.5" r="4.5" fill={isActive ? "var(--color-brand)" : "var(--color-gold)"} />
-                </svg>
-              </span>
-            </button>
+            />
           );
         })}
 
@@ -111,6 +109,7 @@ export default function OutletMap() {
           onChange={(e) => {
             setCity(e.target.value || null);
             setActive(null);
+            setShowAll(false);
           }}
           className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-ink focus:border-brand"
         >
@@ -123,8 +122,7 @@ export default function OutletMap() {
         </select>
 
         <ul className="mt-6 max-h-96 divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-white">
-          {outlets.map((o, i) =>
-            city && o.city !== city ? null : (
+          {rows.map(([o, i]) => (
               <li
                 key={i}
                 className={`flex items-center gap-3 pr-5 transition-colors hover:bg-sand/60 ${active === i ? "bg-sand/70" : ""}`}
@@ -146,9 +144,19 @@ export default function OutletMap() {
                   Directions
                 </a>
               </li>
-            ),
-          )}
+          ))}
         </ul>
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold">
+          {matching.length > FIRST_ROWS && (
+            <button type="button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} className="btn btn-ghost btn-sm">
+              {showAll ? "Show fewer" : `Show all ${matching.length} outlets`}
+            </button>
+          )}
+          <Link href="/outlets" className="text-brand underline underline-offset-4 hover:text-ink">
+            See every outlet on one page
+          </Link>
+        </div>
       </div>
     </div>
   );

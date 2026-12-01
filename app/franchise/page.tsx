@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import PlanCard from "@/components/PlanCard";
-import EnquiryForm from "@/components/EnquiryForm";
+import LazyEnquiryForm from "@/components/LazyEnquiryForm";
 import { Heading, PageHeader } from "@/components/Heading";
 import { ArrowRight } from "@/components/Icons";
 import Link from "next/link";
@@ -170,7 +170,7 @@ export default function FranchisePage() {
             intro="Our franchise team will call you back with territory and investment details."
           />
           <div className="mt-10 rounded-2xl bg-white p-6 sm:p-8">
-            <EnquiryForm />
+            <LazyEnquiryForm />
           </div>
         </div>
       </section>

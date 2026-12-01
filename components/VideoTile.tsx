@@ -1,10 +1,10 @@
-import ReelCard from "./ReelCard";
+import LazyVideo from "./LazyVideo";
 import { instagramEmbedUrl, resolveVideo, type VideoEntry } from "@/content/videos";
 
-/** Plays the video natively once synced; until then falls back to the official Instagram embed. */
+/** A tap-to-load video once synced; until then falls back to the official Instagram embed. */
 export default function VideoTile({ video }: { video: VideoEntry }) {
   const reel = resolveVideo(video);
-  if (reel) return <ReelCard reel={reel} />;
+  if (reel) return <LazyVideo reel={reel} />;
 
   const embed = video.instagram && instagramEmbedUrl(video.instagram);
   if (!embed) return null;

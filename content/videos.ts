@@ -14,8 +14,8 @@ import manifest from "./video-manifest.json";
  */
 export type VideoEntry = { title: string; instagram?: string; file?: string; src?: string; poster?: string };
 
-/** What the video player needs. */
-export type Reel = { title: string; src: string; poster?: string; instagramUrl?: string };
+/** What the video player needs. `loop` is a short silent preview, only for the hero. */
+export type Reel = { title: string; src: string; poster?: string; loop?: string; instagramUrl?: string };
 
 /** Home page hero video (top right of the first screen). */
 export const heroVideo: VideoEntry = { title: "About the Karunaada Cafe franchise", file: "videos/hero-img-9395.mp4" };
@@ -45,16 +45,29 @@ export const customerReviews: VideoEntry[] = [
 
 const shortcode = (url: string) => url.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/)?.[1];
 const fileName = (path: string) => path.split("/").pop()!.replace(/\.[^.]+$/, "");
-const synced = manifest as Record<string, { src: string; poster: string }>;
+const synced = manifest as Record<string, { src: string }>;
+
+/** Smaller, browser-appropriate versions of a Cloudinary upload, made by Cloudinary on request.
+ *  Other URLs (files in /public, other hosts) are used as they are. */
+function delivery(src: string, posterWidth: number) {
+  const m = src.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload)\/[^/]+\/(.+)\.\w+$/);
+  if (!m) return { src };
+  const [, base, id] = m;
+  return {
+    src: `${base}/f_auto:video,q_auto:eco,w_540/${id}`,
+    poster: `${base}/so_1,f_auto:image,q_auto,w_${posterWidth}/${id}`,
+    loop: `${base}/so_0,du_6,ac_none,f_auto:video,q_auto:eco,w_480/${id}`,
+  };
+}
 
 /** Playable video for an entry, or null if it's an Instagram link that hasn't been synced yet. */
-export function resolveVideo(v: VideoEntry): Reel | null {
+export function resolveVideo(v: VideoEntry, posterWidth = 480): Reel | null {
   // Keys match scripts/sync-videos.mjs: Instagram shortcode, or "file:<name without extension>"
   const key = v.instagram ? shortcode(v.instagram) : v.file ? `file:${fileName(v.file)}` : undefined;
-  const hosted = key ? synced[key] : undefined;
-  const src = v.src ?? hosted?.src;
+  const src = v.src ?? (key ? synced[key]?.src : undefined);
   if (!src) return null;
-  return { title: v.title, src, poster: v.poster ?? hosted?.poster, instagramUrl: v.instagram };
+  const d = delivery(src, posterWidth);
+  return { title: v.title, src: d.src, poster: v.poster ?? d.poster, loop: d.loop, instagramUrl: v.instagram };
 }
 
 /** https://www.instagram.com/p/ID/?x → https://www.instagram.com/p/ID/embed */

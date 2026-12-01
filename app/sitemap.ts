@@ -3,7 +3,7 @@ import { cityPages } from "@/content/outlets";
 import { site } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/menu", "/gallery", "/franchise", "/contact", "/privacy", ...cityPages.map((c) => `/franchise/${c.slug}`)].map((path) => ({
+  return ["", "/menu", "/gallery", "/franchise", "/contact", "/privacy", "/outlets", ...cityPages.map((c) => `/franchise/${c.slug}`)].map((path) => ({
     url: `${site.url}${path}`,
     lastModified: new Date(),
     changeFrequency: "monthly",

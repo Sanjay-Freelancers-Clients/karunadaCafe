@@ -1,20 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Reel } from "@/content/videos";
 import { Instagram, Play, Volume, VolumeOff } from "./Icons";
 
-/** Click or tap to play with sound, again to pause. Only one video plays at a time.
- *  No hover autoplay: it started videos under the cursor, so the visitor's click then paused them. */
-export default function ReelCard({ reel, className = "" }: { reel: Reel; className?: string }) {
+/** Shows only a poster image until tapped; no video bytes are downloaded before that.
+ *  Tap to play with sound, tap again to pause. Only one video plays at a time. */
+export default function LazyVideo({ reel, className = "" }: { reel: Reel; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
+  const [mounted, setMounted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
 
-  const play = async () => {
-    const v = video.current;
-    if (!v) return;
-    // Pause any other reel so only one plays with sound
+  const toggle = async () => {
+    // flushSync so the new <video> exists while we are still inside the tap (iOS needs that for sound)
+    if (!mounted) flushSync(() => setMounted(true));
+    const v = video.current!;
+    if (!v.paused) return v.pause();
     document.querySelectorAll<HTMLVideoElement>("video[data-reel]").forEach((o) => o !== v && o.pause());
     v.muted = muted;
     try {
@@ -25,12 +28,10 @@ export default function ReelCard({ reel, className = "" }: { reel: Reel; classNa
       await v.play().catch(() => {});
     }
   };
-  const stop = () => video.current?.pause();
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const v = video.current;
-    if (!v) return;
+    const v = video.current!;
     v.muted = !muted;
     setMuted(!muted);
     void v.play();
@@ -38,24 +39,38 @@ export default function ReelCard({ reel, className = "" }: { reel: Reel; classNa
 
   return (
     <div className={`group relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink ${className}`}>
-      <video
-        ref={video}
-        data-reel
-        src={`${reel.src}#t=0.1`}
-        poster={reel.poster}
-        loop
-        playsInline
-        preload="metadata"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        aria-label={reel.title}
-      />
+      {reel.poster && (
+        // Plain <img>: Cloudinary already sizes and converts it
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={reel.poster}
+          alt=""
+          width={480}
+          height={854}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
+      )}
+      {mounted && (
+        <video
+          ref={video}
+          data-reel
+          src={reel.src}
+          poster={reel.poster}
+          loop
+          playsInline
+          className="absolute inset-0 h-full w-full object-cover"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          aria-label={reel.title}
+        />
+      )}
 
-      {/* Tap target for touch / keyboard */}
+      {/* Tap target for touch and keyboard. Stays mounted, so keyboard focus is kept after the video appears. */}
       <button
         type="button"
-        onClick={() => (video.current?.paused ? play() : stop())}
+        onClick={toggle}
         className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-ink/80 via-transparent to-transparent"
         aria-label={`${playing ? "Pause" : "Play"} ${reel.title}`}
       >

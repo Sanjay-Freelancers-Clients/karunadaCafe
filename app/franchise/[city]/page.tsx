@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import EnquiryForm from "@/components/EnquiryForm";
+import LazyEnquiryForm from "@/components/LazyEnquiryForm";
 import { Heading, PageHeader } from "@/components/Heading";
 import { ArrowRight } from "@/components/Icons";
 import PlanCard from "@/components/PlanCard";
@@ -137,7 +137,7 @@ export default async function CityFranchisePage({ params }: Props) {
         <div className="mx-auto max-w-3xl px-4 py-16 lg:py-20">
           <Heading title={`Start your Karunaada Cafe in ${city}`} intro="Our franchise team will call you back with territory and investment details." />
           <div className="mt-10 rounded-2xl bg-white p-6 sm:p-8">
-            <EnquiryForm defaultCity={city} />
+            <LazyEnquiryForm defaultCity={city} />
           </div>
         </div>
       </section>

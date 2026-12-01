@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 
 export type Stat = { value: number; prefix?: string; suffix?: string; label: string };
 
@@ -17,15 +16,14 @@ export default function StatCounter({ stats }: { stats: Stat[] }) {
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      nums.forEach((n) => {
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: Number(n.dataset.count),
-          duration: 1.6,
-          ease: "power2.out",
-          onUpdate: () => (n.textContent = String(Math.round(obj.v))),
-        });
-      });
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min((now - start) / 1600, 1);
+        const eased = 1 - (1 - t) * (1 - t);
+        nums.forEach((n) => (n.textContent = String(Math.round(Number(n.dataset.count) * eased))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }, { threshold: 0.4 });
     io.observe(el);
     return () => io.disconnect();

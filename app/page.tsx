@@ -4,7 +4,7 @@ import StatCounter, { type Stat } from "@/components/StatCounter";
 import OutletMap from "@/components/OutletMap";
 import MenuBoard from "@/components/MenuBoard";
 import PlanCard from "@/components/PlanCard";
-import EnquiryForm from "@/components/EnquiryForm";
+import LazyEnquiryForm from "@/components/LazyEnquiryForm";
 import { Heading } from "@/components/Heading";
 import { menuItemCount, menuSections } from "@/content/menu";
 import { outlets } from "@/content/outlets";
@@ -69,7 +69,7 @@ export default function HomePage() {
       </section>
 
       {/* Outlets map */}
-      <section id="outlets" className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
+      <section id="outlets" className="cv mx-auto max-w-6xl px-4 py-20 lg:py-24">
         <Heading
           title="Find a Karunaada Cafe near you"
           intro={`${outlets.length} outlets across Karnataka and counting. Tap a pin for directions, or filter by city.`}
@@ -80,7 +80,7 @@ export default function HomePage() {
       </section>
 
       {/* Franchise plans */}
-      <section id="plans" className="bg-sand">
+      <section id="plans" className="cv bg-sand">
         <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Heading
@@ -100,7 +100,7 @@ export default function HomePage() {
       </section>
 
       {/* Menu highlights */}
-      <section className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
+      <section className="cv mx-auto max-w-6xl px-4 py-20 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Heading
             title="From the counter"
@@ -116,7 +116,7 @@ export default function HomePage() {
       </section>
 
       {/* Reels: edit content/videos.ts */}
-      <section className="bg-ink">
+      <section className="cv bg-ink">
         <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Heading light title="Hear it from the team" intro="Short videos about starting your own Karunaada Cafe. Tap one to play." />
@@ -136,7 +136,7 @@ export default function HomePage() {
       </section>
 
       {/* Brand line, in the words from the cafe's own brochure */}
-      <section className="bg-brand text-white">
+      <section className="cv bg-brand text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
           <p className="max-w-3xl font-display text-4xl font-semibold text-white sm:text-6xl">
             Tea isn&apos;t just a drink.
@@ -147,7 +147,7 @@ export default function HomePage() {
       </section>
 
       {/* Why us */}
-      <section className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
+      <section className="cv mx-auto max-w-6xl px-4 py-20 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <Heading
             title="Built for first time owners"
@@ -166,7 +166,7 @@ export default function HomePage() {
 
       {/* Customer review videos: edit customerReviews in content/videos.ts */}
       {customerReviews.length > 0 && (
-        <section className="border-t border-line">
+        <section className="cv border-t border-line">
           <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
             <Heading title="What our customers say" intro="Real reviews from people at our outlets." />
             <ul className="no-scrollbar -mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4">
@@ -181,7 +181,7 @@ export default function HomePage() {
       )}
 
       {/* Enquiry */}
-      <section id="enquire" className="bg-sand">
+      <section id="enquire" className="cv bg-sand">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:py-28">
           <div>
             <Heading
@@ -202,7 +202,7 @@ export default function HomePage() {
             </ul>
           </div>
           <div className="rounded-2xl bg-white p-6 sm:p-8">
-            <EnquiryForm />
+            <LazyEnquiryForm />
           </div>
         </div>
       </section>
