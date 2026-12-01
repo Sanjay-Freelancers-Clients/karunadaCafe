@@ -15,7 +15,9 @@ export default function HeroVideo({ reel }: { reel: Reel }) {
   useEffect(() => {
     if (!reel.loop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let timer: ReturnType<typeof setTimeout>;
-    const start = () => (timer = setTimeout(() => setStage((s) => (s === "poster" ? "loop" : s)), 800));
+    // wait for the intro to leave first, if it is playing on this visit
+    const wait = document.documentElement.classList.contains("no-intro") ? 800 : 2400;
+    const start = () => (timer = setTimeout(() => setStage((s) => (s === "poster" ? "loop" : s)), wait));
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
