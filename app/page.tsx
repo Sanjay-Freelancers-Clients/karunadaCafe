@@ -131,7 +131,7 @@ export default function HomePage() {
           <ul className="no-scrollbar -mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4">
             {reels.map((reel, i) => (
               <li key={i} className="w-60 shrink-0 snap-start">
-                <VideoTile video={reel} />
+                <VideoTile video={reel} autoplayFirstVisit={i === 0} />
               </li>
             ))}
           </ul>

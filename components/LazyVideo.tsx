@@ -1,25 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Reel } from "@/content/videos";
 import { Instagram, Play, Volume, VolumeOff } from "./Icons";
 
+const AUTOPLAYED_KEY = "kc_reel_autoplayed";
+
 /** Shows only a poster image until tapped; no video bytes are downloaded before that.
- *  Tap to play with sound, tap again to pause. Only one video plays at a time. */
-export default function LazyVideo({ reel, className = "" }: { reel: Reel; className?: string }) {
+ *  Tap to play with sound, tap again to pause. Only one video plays at a time.
+ *  With autoplayFirstVisit, a new visitor gets it playing as soon as it scrolls into view. */
+export default function LazyVideo({ reel, className = "", autoplayFirstVisit = false }: { reel: Reel; className?: string; autoplayFirstVisit?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [mounted, setMounted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
 
-  const toggle = async () => {
+  const play = async (withMute: boolean) => {
     // flushSync so the new <video> exists while we are still inside the tap (iOS needs that for sound)
-    if (!mounted) flushSync(() => setMounted(true));
+    flushSync(() => setMounted(true));
     const v = video.current!;
-    if (!v.paused) return v.pause();
     document.querySelectorAll<HTMLVideoElement>("video[data-reel]").forEach((o) => o !== v && o.pause());
-    v.muted = muted;
+    v.muted = withMute;
     try {
       await v.play();
     } catch {
@@ -28,6 +31,54 @@ export default function LazyVideo({ reel, className = "" }: { reel: Reel; classN
       await v.play().catch(() => {});
     }
   };
+
+  const toggle = () => {
+    if (video.current && !video.current.paused) return video.current.pause();
+    void play(muted);
+  };
+
+  useEffect(() => {
+    if (!autoplayFirstVisit || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (localStorage.getItem(AUTOPLAYED_KEY)) return;
+    } catch {
+      return;
+    }
+    const el = box.current!;
+    let started = false;
+    // Browsers refuse sound until the visitor has tapped or clicked the page once. Until then it
+    // plays muted, and that first tap turns the sound on.
+    const unmute = (e: Event) => {
+      const v = video.current;
+      if (!v || v.paused || !v.muted) return;
+      v.muted = false;
+      setMuted(false);
+      // a tap on the video itself means "sound on", not "pause"
+      if (el.contains(e.target as Node) && !(e.target as Element).closest("a")) e.stopPropagation();
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.intersectionRatio >= 0.6 && !started) {
+          started = true;
+          localStorage.setItem(AUTOPLAYED_KEY, "1");
+          void play(false).then(() => {
+            if (video.current?.muted) document.addEventListener("click", unmute, { capture: true, once: true });
+          });
+        } else if (!e.isIntersecting && started) {
+          io.disconnect();
+          video.current?.pause();
+        }
+      },
+      { threshold: [0, 0.6] },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("click", unmute, { capture: true });
+    };
+    // play only touches refs and state setters, so it is safe to leave out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoplayFirstVisit]);
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -38,7 +89,7 @@ export default function LazyVideo({ reel, className = "" }: { reel: Reel; classN
   };
 
   return (
-    <div className={`group relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink ${className}`}>
+    <div ref={box} className={`group relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink ${className}`}>
       {reel.poster && (
         // Plain <img>: Cloudinary already sizes and converts it
         // eslint-disable-next-line @next/next/no-img-element
