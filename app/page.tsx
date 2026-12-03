@@ -6,6 +6,8 @@ import MenuBoard from "@/components/MenuBoard";
 import PlanCard from "@/components/PlanCard";
 import LazyEnquiryForm from "@/components/LazyEnquiryForm";
 import { Heading } from "@/components/Heading";
+import FaqList from "@/components/FaqList";
+import { faqPageSchema, homeFaqs } from "@/content/home-faqs";
 import { menuItemCount, menuSections } from "@/content/menu";
 import { outlets } from "@/content/outlets";
 import { customerReviews, reels } from "@/content/videos";
@@ -52,6 +54,7 @@ const jsonLd = {
       },
     },
     { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, publisher: { "@id": `${site.url}/#organization` } },
+    faqPageSchema(homeFaqs),
   ],
 };
 
@@ -179,6 +182,16 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Questions: edit content/home-faqs.ts */}
+      <section className="cv border-t border-line">
+        <div className="mx-auto max-w-3xl px-4 py-20 lg:py-24">
+          <Heading title="Common questions" />
+          <div className="mt-10">
+            <FaqList items={homeFaqs} />
+          </div>
+        </div>
+      </section>
 
       {/* Enquiry */}
       <section id="enquire" className="cv bg-sand">

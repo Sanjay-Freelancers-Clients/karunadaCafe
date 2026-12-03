@@ -4,15 +4,37 @@ import MenuBoard from "@/components/MenuBoard";
 import { PageHeader } from "@/components/Heading";
 import { ArrowRight } from "@/components/Icons";
 import { menuSections } from "@/content/menu";
+import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Menu",
   description: "Tea, jaggery chai, filter coffee, cold drinks, mocktails and snacks. Chai from ₹12.",
 };
 
+// schema.org Menu: lets search and answer engines read every item and price
+const offer = (price: number, name?: string) => ({ "@type": "Offer", price, priceCurrency: "INR", ...(name && { name }) });
+const menuJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Menu",
+  name: `${site.name} menu`,
+  url: `${site.url}/menu`,
+  inLanguage: "en-IN",
+  hasMenuSection: menuSections.map((section) => ({
+    "@type": "MenuSection",
+    name: section.title,
+    hasMenuItem: section.items.map((item) => ({
+      "@type": "MenuItem",
+      name: item.name,
+      ...(item.note && { description: item.note }),
+      offers: item.large ? [offer(item.price, "Normal"), offer(item.large, "Large")] : offer(item.price),
+    })),
+  })),
+};
+
 export default function MenuPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(menuJsonLd) }} />
       <PageHeader
         title="Fresh cups, honest prices"
         intro="Tea, filter coffee, cold drinks, mocktails and snacks, priced for every neighbourhood."
